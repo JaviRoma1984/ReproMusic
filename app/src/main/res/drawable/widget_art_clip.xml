@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contorno de la carátula del widget: el radio concéntrico con el borde del widget (@dimen/widget_art_radius = @dimen/widget_radius - 6 dp de margen).
+     Con android:clipToOutline en la imagen, la carátula se recorta exactamente con este radio, sea cual sea su tamaño. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#00000000" />
+    <corners android:radius="@dimen/widget_art_radius" />
+</shape>

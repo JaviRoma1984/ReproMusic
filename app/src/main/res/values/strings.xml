@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReproMusic</string>
+    <string name="widget_description">Carátula y mandos: anterior, play/pausa, siguiente y favorita</string>
+    <!-- Nombre del canal de la notificacion del reproductor (lo usa Media3). -->
+    <string name="default_notification_channel_name">Reproducción</string>
+</resources>

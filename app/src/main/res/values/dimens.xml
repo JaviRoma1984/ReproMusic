@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Radio de las esquinas del borde del widget. -->
+    <dimen name="widget_radius">22dp</dimen>
+    <!-- Radio de las esquinas de la carátula del widget: el del borde menos el margen de 6 dp que la separa de él.
+         Así las dos curvas son concéntricas y el hueco entre ellas es igual en todo el contorno (con el mismo radio,
+         la carátula parece más redonda que el borde). Medido en el móvil: el borde es de 22 dp. -->
+    <dimen name="widget_art_radius">16dp</dimen>
+</resources>
