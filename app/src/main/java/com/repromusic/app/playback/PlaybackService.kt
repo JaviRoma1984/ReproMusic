@@ -3,6 +3,7 @@ package com.repromusic.app.playback
 import android.app.PendingIntent
 import android.content.Intent
 import android.media.AudioManager
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
@@ -180,13 +181,19 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    private companion object {
+        const val TAG = "ReproMusic"
+    }
+
     private inner class LibraryCallback : MediaLibrarySession.Callback {
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<MediaItem>> =
-            scope.future { LibraryResult.ofItem(Items.root(), params) }
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            Log.i(TAG, "onGetLibraryRoot de ${browser.packageName} (reciente=${params?.isRecent}, offline=${params?.isOffline})")
+            return scope.future { LibraryResult.ofItem(Items.root(), params) }
+        }
 
         override fun onGetChildren(
             session: MediaLibrarySession,
@@ -200,6 +207,7 @@ class PlaybackService : MediaLibraryService() {
             val all = Items.children(
                 applicationContext, snap, parentId, FavoritesStore.keys.value, PlayOptions.includeSub.value,
             )
+            Log.i(TAG, "onGetChildren(${parentId.take(60)}) de ${browser.packageName}: ${all?.size ?: "error"} elementos, pagina $page/$pageSize")
             if (all == null) {
                 LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
             } else {

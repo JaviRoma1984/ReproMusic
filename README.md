@@ -75,7 +75,10 @@ del coche** (título, carátula y botones).
 Como la app se instala por cable (no desde Google Play), Android Auto la oculta por defecto. Para verla, **en el móvil**:
 Ajustes → Android Auto → toca 10 veces «Versión» → menú ⋮ → «Ajustes para desarrolladores» → activa **«Orígenes desconocidos»**.
 (Es un ajuste del móvil: lo cambia el usuario.) Para probarlo sin coche existe el *Desktop Head Unit* de Google (SDK Manager →
-Android Auto Desktop Head Unit) y «Iniciar servidor de unidad principal» en esos mismos ajustes.
+Android Auto Desktop Head Unit) y «Iniciar servidor de unidad principal» en esos mismos ajustes (hay que reiniciarlo en cada sesión).
+Probado así el 01-12-2026: ReproMusic sale entre las apps de música, las carpetas se navegan (pestañas «Almacenamiento interno» y «Tarjeta SD»),
+una canción suelta suena sola (cola de 1), «Reproducir toda la carpeta» pone toda la carpeta en la cola (con Aleatorio/Infinito) y las canciones
+muestran su carátula real.
 
 ## Compilar e instalar
 
@@ -105,6 +108,8 @@ app/src/main/java/com/repromusic/app/
 
 ✅ = lo ha comprobado el usuario · 🟡 = hecho, sin su visto bueno · ⬜ = pendiente
 
+**01-12-2026: todas las fases (F1–F11) confirmadas por el usuario.**
+
 | Fase | Qué es | Estado |
 | --- | --- | --- |
 | F1 | Proyecto base (Kotlin + Compose + Media3), compila; 4 pruebas unitarias (orden natural y favoritas) | ✅ |
@@ -121,5 +126,6 @@ app/src/main/java/com/repromusic/app/
 | F8 | Colores de IntCom (las otras 7 combinaciones) + transparencia de la app y del widget | ✅ |
 | F8b | «Rojo y negro»: negro 100 % (#000000) y un rojo vivo, no rosa | ✅ |
 | F9 | Icono de la app y CD del widget (sin carátula): disco de vinilo con el brazo y la aguja cruzados por encima | ✅ |
-| F10 | Android Auto y Bluetooth del coche (hecho, pendiente de probar con Android Auto: simulador o coche) | 🟡 |
-| F11 | Probado en el móvil (instalación, permisos, widget, sonido) | ⬜ |
+| F10 | Android Auto y Bluetooth del coche: probado con el simulador de Google (aparece, carpetas, canción suelta, carpeta entera, carátulas) | ✅ |
+| F10b | Botones del Bluetooth del coche y de los auriculares: el «play» va a la última app que sonó (el 01-12-2026 abrió Rocket Player); falta comprobar que ahora va a ReproMusic | 🟡 |
+| F11 | Probado en el móvil (visto bueno global del usuario) | ✅ |

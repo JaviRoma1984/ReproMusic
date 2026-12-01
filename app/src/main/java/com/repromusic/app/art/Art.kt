@@ -176,7 +176,7 @@ object ArtCache {
 /**
  * Sirve las caratulas por content:// (solo lectura). La notificacion, el Bluetooth del coche y
  * Android Auto no pueden leer tu biblioteca, pero si pedirnos esta imagen.
- * Direccion: content://<paquete>.art/<idDeAlbum>/<idDeCancion>
+ * Direccion: content://<paquete>.art/v<revision>/<idDeAlbum>/<idDeCancion>
  */
 class ArtProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
@@ -187,15 +187,29 @@ class ArtProvider : ContentProvider() {
         val ctx = context ?: throw FileNotFoundException()
         if (mode != "r") throw FileNotFoundException("solo lectura")
         val seg = uri.pathSegments
-        if (seg.size != 2) throw FileNotFoundException()
-        val albumId = seg[0].toLongOrNull() ?: throw FileNotFoundException()
-        val trackId = seg[1].toLongOrNull() ?: throw FileNotFoundException()
-        val dir = File(ctx.cacheDir, "art").apply { mkdirs() }
+        // /<revision>/<idDeAlbum>/<idDeCancion>; la revision solo sirve para que Android Auto y el coche no reutilicen
+        // imagenes antiguas guardadas por su direccion. (Tambien se acepta el formato antiguo de dos partes.)
+        if (seg.size != 3 && seg.size != 2) throw FileNotFoundException()
+        val albumId = seg[seg.size - 2].toLongOrNull() ?: throw FileNotFoundException()
+        val trackId = seg[seg.size - 1].toLongOrNull() ?: throw FileNotFoundException()
+        // «art2»: carpeta nueva; la antigua «art» guardaba también el CD viejo de las canciones sin carátula.
+        File(ctx.cacheDir, "art").takeIf { it.exists() }?.deleteRecursively()
+        val dir = File(ctx.cacheDir, "art2").apply { mkdirs() }
         val file = File(dir, if (albumId > 0) "a$albumId.jpg" else "t$trackId.jpg")
         if (!file.exists() || file.length() == 0L) {
-            val bmp = ArtLoader.load(ctx, trackId, 512) ?: ArtLoader.placeholder(ctx, 512)
+            val real = ArtLoader.load(ctx, trackId, 512)
+            if (real == null) {
+                // Sin carátula: se sirve el dibujo por defecto (un solo archivo para todas, versionado por si cambia el dibujo).
+                val ph = File(dir, "sin_caratula_$PLACEHOLDER_REV.jpg")
+                if (!ph.exists() || ph.length() == 0L) {
+                    val tmp = File(dir, ph.name + ".tmp")
+                    tmp.outputStream().use { ArtLoader.placeholder(ctx, 512).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                    tmp.renameTo(ph)
+                }
+                return ParcelFileDescriptor.open(ph, ParcelFileDescriptor.MODE_READ_ONLY)
+            }
             val tmp = File(dir, file.name + ".tmp")
-            tmp.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            tmp.outputStream().use { real.compress(Bitmap.CompressFormat.JPEG, 88, it) }
             tmp.renameTo(file)
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -211,7 +225,10 @@ class ArtProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
     companion object {
+        /** Súbelo cuando cambie el dibujo por defecto (ic_cover_placeholder.xml) para que no se sirva el viejo. */
+        private const val PLACEHOLDER_REV = 3
+
         fun uriFor(context: Context, track: Track): Uri =
-            Uri.parse("content://${context.packageName}.art/${track.albumId}/${track.id}")
+            Uri.parse("content://${context.packageName}.art/v$PLACEHOLDER_REV/${track.albumId}/${track.id}")
     }
 }
